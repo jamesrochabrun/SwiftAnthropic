@@ -30,6 +30,7 @@ public final class AnthropicServiceFactory {
     basePath: String = "https://api.anthropic.com",
     betaHeaders: [String]?,
     httpClient: HTTPClient? = nil,
+    userAgent: String = "SwiftAnthropic",
     debugEnabled: Bool = false)
     -> AnthropicService
   {
@@ -39,6 +40,7 @@ public final class AnthropicServiceFactory {
       basePath: basePath,
       betaHeaders: betaHeaders,
       httpClient: httpClient ?? HTTPClientFactory.createDefault(),
+      userAgent: userAgent,
       debugEnabled: debugEnabled)
   }
   

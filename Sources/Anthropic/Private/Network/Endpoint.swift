@@ -63,6 +63,7 @@ extension Endpoint {
     method: HTTPMethod,
     params: Encodable? = nil,
     betaHeaders: [String]? = nil,
+    userAgent: String = "SwiftAnthropic",
     queryItems: [URLQueryItem] = [])
   throws -> URLRequest
   {
@@ -70,7 +71,7 @@ extension Endpoint {
     request.addValue("application/json", forHTTPHeaderField: "Content-Type")
     request.addValue("\(apiKey)", forHTTPHeaderField: "x-api-key")
     request.addValue("\(version)", forHTTPHeaderField: "anthropic-version")
-    request.setValue("SwiftAnthropic", forHTTPHeaderField: "User-Agent")
+    request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
     if let betaHeaders {
       request.addValue("\(betaHeaders.joined(separator: ","))", forHTTPHeaderField: "anthropic-beta")
     }
@@ -93,6 +94,7 @@ extension Endpoint {
     displayTitle: String?,
     files: [SkillFile],
     betaHeaders: [String]? = nil,
+    userAgent: String = "SwiftAnthropic",
     queryItems: [URLQueryItem] = [])
   throws -> URLRequest
   {
@@ -101,7 +103,7 @@ extension Endpoint {
     request.addValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
     request.addValue("\(apiKey)", forHTTPHeaderField: "x-api-key")
     request.addValue("\(version)", forHTTPHeaderField: "anthropic-version")
-    request.setValue("SwiftAnthropic", forHTTPHeaderField: "User-Agent")
+    request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
     if let betaHeaders {
       request.addValue("\(betaHeaders.joined(separator: ","))", forHTTPHeaderField: "anthropic-beta")
     }
