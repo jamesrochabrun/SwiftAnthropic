@@ -348,8 +348,14 @@ extension AnthropicService {
     }
     guard response.statusCode == 200 else {
       var errorMessage = "status code \(response.statusCode)"
-      // Note: We can't easily collect error data from the stream here
-      // This is a limitation we accept for now
+      if case .lines(let linesStream) = byteStream {
+        var body = ""
+        for try await line in linesStream { body += line }
+        if let data = body.data(using: .utf8),
+           let errorResponse = try? decoder.decode(ErrorResponse.self, from: data) {
+          errorMessage = errorResponse.error.message
+        }
+      }
       throw APIError.responseUnsuccessful(description: errorMessage)
     }
     return AsyncThrowingStream { continuation in

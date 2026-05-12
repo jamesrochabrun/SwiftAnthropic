@@ -18,15 +18,17 @@ struct DefaultAnthropicService: AnthropicService {
   let apiVersion: String
   let basePath: String
   let betaHeaders: [String]?
+  let userAgent: String
   /// Set this flag to TRUE if you need to print request events in DEBUG builds.
   private let debugEnabled: Bool
-  
+
   init(
     apiKey: String,
     apiVersion: String = "2023-06-01",
     basePath: String,
     betaHeaders: [String]?,
     httpClient: HTTPClient,
+    userAgent: String = "SwiftAnthropic",
     debugEnabled: Bool)
   {
     self.httpClient = httpClient
@@ -37,6 +39,7 @@ struct DefaultAnthropicService: AnthropicService {
     self.apiVersion = apiVersion
     self.basePath = basePath
     self.betaHeaders = betaHeaders
+    self.userAgent = userAgent
     self.debugEnabled = debugEnabled
   }
   
@@ -48,7 +51,7 @@ struct DefaultAnthropicService: AnthropicService {
   {
     var localParameter = parameter
     localParameter.stream = false
-    let request = try AnthropicAPI(base: basePath, apiPath: .messages).request(apiKey: apiKey, version: apiVersion, method: HTTPMethod.post, params: localParameter, betaHeaders: betaHeaders)
+    let request = try AnthropicAPI(base: basePath, apiPath: .messages).request(apiKey: apiKey, version: apiVersion, method: HTTPMethod.post, params: localParameter, betaHeaders: betaHeaders, userAgent: userAgent)
     return try await fetch(type: MessageResponse.self, with: request, debugEnabled: debugEnabled)
   }
   
@@ -58,7 +61,7 @@ struct DefaultAnthropicService: AnthropicService {
   {
     var localParameter = parameter
     localParameter.stream = true
-    let request = try AnthropicAPI(base: basePath, apiPath: .messages).request(apiKey: apiKey, version: apiVersion, method: HTTPMethod.post, params: localParameter, betaHeaders: betaHeaders)
+    let request = try AnthropicAPI(base: basePath, apiPath: .messages).request(apiKey: apiKey, version: apiVersion, method: HTTPMethod.post, params: localParameter, betaHeaders: betaHeaders, userAgent: userAgent)
     return try await fetchStream(type: MessageStreamResponse.self, with: request, debugEnabled: debugEnabled)
   }
   
@@ -66,7 +69,7 @@ struct DefaultAnthropicService: AnthropicService {
     parameter: MessageTokenCountParameter)
   async throws -> MessageInputTokens
   {
-    let request = try AnthropicAPI(base: basePath, apiPath: .countTokens).request(apiKey: apiKey, version: apiVersion, method: HTTPMethod.post, params: parameter, betaHeaders: betaHeaders)
+    let request = try AnthropicAPI(base: basePath, apiPath: .countTokens).request(apiKey: apiKey, version: apiVersion, method: HTTPMethod.post, params: parameter, betaHeaders: betaHeaders, userAgent: userAgent)
     return try await fetch(type: MessageInputTokens.self, with: request, debugEnabled: debugEnabled)
   }
   
@@ -79,7 +82,7 @@ struct DefaultAnthropicService: AnthropicService {
   {
     var localParameter = parameter
     localParameter.stream = false
-    let request = try AnthropicAPI(base: basePath, apiPath: .textCompletions).request(apiKey: apiKey, version: apiVersion, method: HTTPMethod.post, params: localParameter)
+    let request = try AnthropicAPI(base: basePath, apiPath: .textCompletions).request(apiKey: apiKey, version: apiVersion, method: HTTPMethod.post, params: localParameter, userAgent: userAgent)
     return try await fetch(type: TextCompletionResponse.self, with: request, debugEnabled: debugEnabled)
   }
   
@@ -89,7 +92,7 @@ struct DefaultAnthropicService: AnthropicService {
   {
     var localParameter = parameter
     localParameter.stream = true
-    let request = try AnthropicAPI(base: basePath, apiPath: .textCompletions).request(apiKey: apiKey, version: apiVersion, method: HTTPMethod.post, params: localParameter)
+    let request = try AnthropicAPI(base: basePath, apiPath: .textCompletions).request(apiKey: apiKey, version: apiVersion, method: HTTPMethod.post, params: localParameter, userAgent: userAgent)
     return try await fetchStream(type: TextCompletionStreamResponse.self, with: request, debugEnabled: debugEnabled)
   }
 
@@ -105,7 +108,8 @@ struct DefaultAnthropicService: AnthropicService {
       method: .post,
       displayTitle: parameter.displayTitle,
       files: parameter.files,
-      betaHeaders: betaHeaders
+      betaHeaders: betaHeaders,
+      userAgent: userAgent
     )
     return try await fetch(type: SkillResponse.self, with: request, debugEnabled: debugEnabled)
   }
@@ -143,7 +147,8 @@ struct DefaultAnthropicService: AnthropicService {
       apiKey: apiKey,
       version: apiVersion,
       method: .get,
-      betaHeaders: betaHeaders
+      betaHeaders: betaHeaders,
+      userAgent: userAgent
     )
     return try await fetch(type: SkillResponse.self, with: request, debugEnabled: debugEnabled)
   }
@@ -156,7 +161,8 @@ struct DefaultAnthropicService: AnthropicService {
       apiKey: apiKey,
       version: apiVersion,
       method: .delete,
-      betaHeaders: betaHeaders
+      betaHeaders: betaHeaders,
+      userAgent: userAgent
     )
     // For DELETE requests, we just need to check the response status
     let httpRequest = try HTTPRequest(from: request)
@@ -180,7 +186,8 @@ struct DefaultAnthropicService: AnthropicService {
       method: .post,
       displayTitle: nil,
       files: parameter.files,
-      betaHeaders: betaHeaders
+      betaHeaders: betaHeaders,
+      userAgent: userAgent
     )
     return try await fetch(type: SkillVersionResponse.self, with: request, debugEnabled: debugEnabled)
   }
@@ -217,7 +224,8 @@ struct DefaultAnthropicService: AnthropicService {
       apiKey: apiKey,
       version: apiVersion,
       method: .get,
-      betaHeaders: betaHeaders
+      betaHeaders: betaHeaders,
+      userAgent: userAgent
     )
     return try await fetch(type: SkillVersionResponse.self, with: request, debugEnabled: debugEnabled)
   }
@@ -231,7 +239,8 @@ struct DefaultAnthropicService: AnthropicService {
       apiKey: apiKey,
       version: apiVersion,
       method: .delete,
-      betaHeaders: betaHeaders
+      betaHeaders: betaHeaders,
+      userAgent: userAgent
     )
     // For DELETE requests, we just need to check the response status
     let httpRequest = try HTTPRequest(from: request)
