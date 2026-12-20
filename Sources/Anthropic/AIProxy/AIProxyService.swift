@@ -7,6 +7,9 @@
 
 #if !os(Linux)
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 private let aiproxySecureDelegate = AIProxyCertificatePinningDelegate()
 
