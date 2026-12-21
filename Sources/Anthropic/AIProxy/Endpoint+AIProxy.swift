@@ -5,8 +5,11 @@
 //  Created by Lou Zell on 3/26/24.
 //
 
-#if !os(Linux)
+#if canImport(OSLog)
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import OSLog
 import DeviceCheck
 #if canImport(UIKit)
