@@ -5,7 +5,7 @@
 //  Created by Lou Zell on 7/31/24.
 //
 
-#if !os(Linux)
+#if canImport(OSLog)
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
