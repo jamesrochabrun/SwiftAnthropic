@@ -42,7 +42,7 @@ public final class AnthropicServiceFactory {
       debugEnabled: debugEnabled)
   }
   
-#if !os(Linux)
+#if canImport(OSLog)
   /// Creates and returns an instance of `AnthropicService`.
   ///
   /// - Parameters:
