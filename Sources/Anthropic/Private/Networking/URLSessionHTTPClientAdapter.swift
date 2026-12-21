@@ -97,3 +97,32 @@ public class URLSessionHTTPClientAdapter: HTTPClient {
   }
 }
 #endif
+#if os(Windows)
+/// Windows FoundationNetworking has no `URLSession.bytes(for:)` streaming
+/// API. Buffer via `data(for:)` and replay the body as lines; sufficient
+/// for the line-oriented SSE consumers in this package.
+struct RPCEWindowsURLSessionBytes {
+    let text: String
+
+    var lines: AsyncThrowingStream<String, Error> {
+        AsyncThrowingStream { continuation in
+            var parts = text.components(separatedBy: "\n")
+            if parts.last == "" { parts.removeLast() }
+            for part in parts {
+                continuation.yield(part.hasSuffix("\r") ? String(part.dropLast()) : part)
+            }
+            continuation.finish()
+        }
+    }
+}
+
+extension URLSession {
+    func bytes(
+        for request: URLRequest,
+        delegate: URLSessionTaskDelegate? = nil
+    ) async throws -> (RPCEWindowsURLSessionBytes, URLResponse) {
+        let (data, response) = try await data(for: request, delegate: delegate)
+        return (RPCEWindowsURLSessionBytes(text: String(decoding: data, as: UTF8.self)), response)
+    }
+}
+#endif
